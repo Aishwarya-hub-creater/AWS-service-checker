@@ -54,10 +54,14 @@ fi
 
 # List the resources based on the service
 case $aws_service in
-    ec2)
-        echo "Listing EC2 Instances in $aws_region"
-        aws ec2 describe-instances --region $aws_region
-        ;;
+     ec2)
+    echo "Listing EC2 Instances (ID + Name) in $aws_region"
+    aws ec2 describe-instances --region "$aws_region" \
+      --query "Reservations[*].Instances[*].{ID:InstanceId,Name:Tags[?Key=='Name']|[0].Value}" \
+      --output table
+    ;;
+
+
     rds)
         echo "Listing RDS Instances in $aws_region"
         aws rds describe-db-instances --region $aws_region
